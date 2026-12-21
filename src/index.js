@@ -2,7 +2,11 @@ export const requiredFields = ["project", "owner", "status", "evidence", "next_s
 export const optionalFields = ["blocker", "date", "author"];
 
 function clean(value) {
-  return value == null ? "" : String(value).trim();
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function inline(value) {
+  return clean(value).replace(/\s*\n\s*/g, " ");
 }
 
 export function validateHandoff(handoff = {}) {
@@ -15,17 +19,17 @@ export function renderHandoff(handoff = {}) {
   if (!valid) throw new Error(`Missing handoff fields: ${missing.join(", ")}`);
 
   const lines = [
-    `# Handoff: ${clean(handoff.project)}`,
+    `# Handoff: ${inline(handoff.project)}`,
     "",
-    `- Owner: ${clean(handoff.owner)}`,
-    `- Status: ${clean(handoff.status)}`,
-    `- Evidence: ${clean(handoff.evidence)}`,
-    `- Next step: ${clean(handoff.next_step)}`,
+    `- Owner: ${inline(handoff.owner)}`,
+    `- Status: ${inline(handoff.status)}`,
+    `- Evidence: ${inline(handoff.evidence)}`,
+    `- Next step: ${inline(handoff.next_step)}`,
   ];
 
-  if (clean(handoff.blocker)) lines.push(`- Blocker: ${clean(handoff.blocker)}`);
-  if (clean(handoff.date)) lines.push(`- Date: ${clean(handoff.date)}`);
-  if (clean(handoff.author)) lines.push(`- Author: ${clean(handoff.author)}`);
+  if (clean(handoff.blocker)) lines.push(`- Blocker: ${inline(handoff.blocker)}`);
+  if (clean(handoff.date)) lines.push(`- Date: ${inline(handoff.date)}`);
+  if (clean(handoff.author)) lines.push(`- Author: ${inline(handoff.author)}`);
 
   return lines.join("\n");
 }
