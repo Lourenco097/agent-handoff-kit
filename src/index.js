@@ -1,3 +1,35 @@
-export const requiredFields=["project","owner","status","evidence","next_step"];
-export function validateHandoff(handoff={}){const missing=requiredFields.filter(f=>!handoff[f]||String(handoff[f]).trim()==="");return{valid:missing.length===0,missing}}
-export function renderHandoff(handoff={}){const {valid,missing}=validateHandoff(handoff);if(!valid)throw new Error(`Missing handoff fields: ${missing.join(", ")}`);return [`# Handoff: ${handoff.project}`,"",`- Owner: ${handoff.owner}`,`- Status: ${handoff.status}`,`- Evidence: ${handoff.evidence}`,`- Next step: ${handoff.next_step}`].join("\n")}
+export const requiredFields = ["project", "owner", "status", "evidence", "next_step"];
+export const optionalFields = ["blocker", "date", "author"];
+
+function clean(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function inline(value) {
+  return clean(value).replace(/[\s\u2028\u2029]+/g, " ");
+}
+
+export function validateHandoff(handoff = {}) {
+  const missing = requiredFields.filter((field) => clean(handoff[field]) === "");
+  return { valid: missing.length === 0, missing };
+}
+
+export function renderHandoff(handoff = {}) {
+  const { valid, missing } = validateHandoff(handoff);
+  if (!valid) throw new Error(`Missing handoff fields: ${missing.join(", ")}`);
+
+  const lines = [
+    `# Handoff: ${inline(handoff.project)}`,
+    "",
+    `- Owner: ${inline(handoff.owner)}`,
+    `- Status: ${inline(handoff.status)}`,
+    `- Evidence: ${inline(handoff.evidence)}`,
+    `- Next step: ${inline(handoff.next_step)}`,
+  ];
+
+  if (clean(handoff.blocker)) lines.push(`- Blocker: ${inline(handoff.blocker)}`);
+  if (clean(handoff.date)) lines.push(`- Date: ${inline(handoff.date)}`);
+  if (clean(handoff.author)) lines.push(`- Author: ${inline(handoff.author)}`);
+
+  return lines.join("\n");
+}
