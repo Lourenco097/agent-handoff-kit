@@ -6,7 +6,7 @@ function clean(value) {
 }
 
 function inline(value) {
-  return clean(value).replace(/\s*\n\s*/g, " ");
+  return clean(value).replace(/[\s\u2028\u2029]+/g, " ");
 }
 
 export function validateHandoff(handoff = {}) {
